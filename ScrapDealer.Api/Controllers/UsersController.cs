@@ -61,5 +61,13 @@ namespace ScrapDealer.Api.Controllers
             await _commandDispatcher.DispatchAsync(command with { UserId = UserId });
             return BaseOk();
         }
+
+        [Authorize(Roles = "Admin,Support")]
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete([FromRoute] Guid id)
+        {
+            await _commandDispatcher.DispatchAsync(new RemoveUserCommand(id));
+            return BaseOk();
+        }
     }
 }

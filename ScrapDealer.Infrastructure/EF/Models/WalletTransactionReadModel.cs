@@ -12,6 +12,7 @@ namespace ScrapDealer.Infrastructure.EF.Models
         public DateTime Date { get; set; }
         public WalletReadModel Wallet { get; set; }
         public Guid WalletId { get; set; }
+        public decimal Amount { get; set; }
 
     }
 }

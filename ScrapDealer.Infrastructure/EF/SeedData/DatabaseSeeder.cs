@@ -30,7 +30,7 @@ namespace ScrapDealer.Infrastructure.EF.SeedData
                 var sellerRole = new Role(Guid.NewGuid(), "Seller");
                 var buyerRole = new Role(Guid.NewGuid(), "Buyer");
 
-                var admin = _userFactory.Create("admin", "09100000000", "admin123");
+                var admin = _userFactory.Create("admin", "09100000000", "Scr@pDe@1erQwerty1234");
                 admin.AddRole(adminRole);
 
                 _context.Roles.AddRange(adminRole, sellerRole, buyerRole, supportRole);
