@@ -7,12 +7,14 @@ using ScrapDealer.Domain.Repositories;
 using ScrapDealer.Domain.ValueObjects.Users;
 using ScrapDealer.Shared.Abstractions.Commands;
 using ScrapDealer.Shared.Abstractions.Exceptions;
+using Microsoft.Extensions.Hosting;
 using System.Security.Claims;
 
 namespace ScrapDealer.Application.Commands.Authentication.Handlers
 {
     internal class OtpLoginHandler : ICommandHandler<OtpLoginCommand, AuthenticationDto>
     {
+        private const string DevelopmentOtpCode = "Scr@pDea1eR!!73138";
         private readonly IMemoryCacheService _memoryCacheService;
         private readonly IRedisCacheService _redisCacheService;
         private readonly IUserReadService _userReadService;
@@ -21,8 +23,10 @@ namespace ScrapDealer.Application.Commands.Authentication.Handlers
         private readonly IUserRepository _userRepository;
         private readonly IReferralRepository _referralRepository;
         private readonly ITokenService _tokenService;
+        private readonly IHostEnvironment _hostEnvironment;
         public OtpLoginHandler(IMemoryCacheService memoryCacheService, IRedisCacheService redisCacheService, IUserReadService userReadService, IUserFactory userFactory,
-            IUserRepository userRepository, ITokenService tokenService, IRoleReadService roleReadService, IReferralRepository referralRepository)
+            IUserRepository userRepository, ITokenService tokenService, IRoleReadService roleReadService, IReferralRepository referralRepository,
+            IHostEnvironment hostEnvironment)
         {
             _memoryCacheService = memoryCacheService;
             _userReadService = userReadService;
@@ -32,14 +36,14 @@ namespace ScrapDealer.Application.Commands.Authentication.Handlers
             _redisCacheService = redisCacheService;
             _roleReadService = roleReadService;
             _referralRepository = referralRepository;
+            _hostEnvironment = hostEnvironment;
         }
         public async Task<AuthenticationDto> Handle(OtpLoginCommand request, CancellationToken cancellationToken)
         {
             var phone = Phone.Create(request.Phone); //For normalization
             var userId = await _userReadService.GetByPhoneAsync(phone);
 
-            //Must be removed.
-            if (request.Code != "Scr@pDea1eR!!73138")
+            if (!_hostEnvironment.IsDevelopment() || request.Code != DevelopmentOtpCode)
             {
                 if (_memoryCacheService.Get<string>(phone) != request.Code)
                     throw new BusinessException("کد تایید اشتباه است.");
